@@ -28,6 +28,13 @@ footer{border-top:1px solid #ffffff12;padding:25px 0;color:#68768d;font-size:12p
   .appendChild(document.createElement('script')));
 </script>
 
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#080b12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="100Tools">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+
 </head>
 <body>
 <header><div class="wrap nav"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 12 12 4l8 8-8 8-8-8Z"/><path d="m9 12 3-3 3 3-3 3-3-3Z"/></svg></div>100<span>Tools</span></div><div class="navright"><span>One space. Endless utility.</span><span class="status">● Free access</span></div></div></header>
@@ -377,4 +384,33 @@ function numberWords(n){
 
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.getElementById('search').focus()}if(e.key==='Escape'){stopQRScanner();modal.classList.remove('open')}});
 </script>
+  
+<script>
+(() => {
+  let installPrompt = null;
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installPrompt = event;
+
+    const button = document.getElementById("installAppBtn");
+    if (button) button.hidden = false;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    const button = document.getElementById("installAppBtn");
+    if (button) button.hidden = true;
+    installPrompt = null;
+  });
+
+  window.install100Tools = async () => {
+    if (!installPrompt) return;
+
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+  };
+})();
+</script>
+
 </body></html>
