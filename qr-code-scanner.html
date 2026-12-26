@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free QR Code Scanner Online | 100Tools</title>
+<meta name="description" content="Scan QR codes online for free using your camera or upload a QR code image. Fast, private and easy QR scanner by 100Tools.">
+<link rel="canonical" href="https://100tools.online/qr-code-scanner.html">
+<meta name="theme-color" content="#080b12">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ background:radial-gradient(ellipse at 75% -10%,#31205d,transparent 35%),#080b12;
+ color:#edf3ff;font:15px/1.6 system-ui,sans-serif;
+}
+header{padding:20px;border-bottom:1px solid #263247}
+.wrap{max-width:850px;margin:auto;padding:20px}
+.brand{font-size:22px;font-weight:850}
+.brand span{color:#a78bfa}
+a{color:#a78bfa;text-decoration:none}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.15;margin-top:45px}
+p,.muted{color:#8e9bb2}
+.card{
+ background:#101622;border:1px solid #263247;
+ border-radius:18px;padding:22px;margin:20px 0;
+}
+button,.upload{
+ display:inline-block;border:0;border-radius:10px;
+ padding:12px 17px;margin:6px 4px 6px 0;
+ background:linear-gradient(100deg,#8056e8,#477eea);
+ color:white;font-weight:700;cursor:pointer;
+}
+.secondary{background:#1a2638;border:1px solid #344158}
+input[type=file]{display:block;margin:15px 0;color:#aab6ca;max-width:100%}
+video{width:100%;max-height:350px;background:#05080e;border-radius:12px;margin-top:15px}
+#result{white-space:pre-wrap;overflow-wrap:anywhere;color:#d8e2f2}
+#result a{display:block;margin-top:12px}
+footer{border-top:1px solid #263247;margin-top:60px;padding:25px;text-align:center;color:#8e9bb2}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="wrap">
+  <div class="brand">100<span>Tools</span></div>
+  <a href="/">← Back to all tools</a>
+ </div>
+</header>
+
+<main class="wrap">
+ <h1>Free Online QR Code Scanner</h1>
+ <p>Scan any QR code instantly using your camera or upload an image. Free, simple and browser-based.</p>
+
+ <section class="card">
+  <h2>📷 Scan with Camera</h2>
+  <p class="muted">Allow camera permission when your browser asks.</p>
+  <button onclick="startScanner()">Start Camera Scanner</button>
+  <button class="secondary" onclick="stopScanner()">Stop Camera</button>
+  <video id="video" playsinline muted hidden></video>
+ </section>
+
+ <section class="card">
+  <h2>🖼️ Scan from Image</h2>
+  <p class="muted">Choose an image containing a QR code.</p>
+  <input type="file" id="file" accept="image/*">
+  <button onclick="scanImage()">Scan Image</button>
+ </section>
+
+ <section class="card">
+  <h2>Scan Result</h2>
+  <div id="result">Your QR result will appear here.</div>
+ </section>
+
+ <section class="card">
+  <h2>How to scan a QR code?</h2>
+  <ol>
+   <li>Start your camera or upload a QR image.</li>
+   <li>Allow camera permission if requested.</li>
+   <li>Keep the QR code clearly visible.</li>
+   <li>Your decoded result will appear automatically.</li>
+  </ol>
+  <p class="muted">Your uploaded image is processed in your browser.</p>
+ </section>
+</main>
+
+<footer>
+ © 2026 100Tools · Free Online Tools
+</footer>
+
+<canvas id="canvas" hidden></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+
+<script>
+let stream=null;
+let animation=null;
+
+const video=document.getElementById("video");
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d",{willReadFrequently:true});
+const result=document.getElementById("result");
+
+function stopScanner(){
+ if(animation)cancelAnimationFrame(animation);
+ animation=null;
+ if(stream){
+  stream.getTracks().forEach(track=>track.stop());
+  stream=null;
+ }
+ video.pause();
+ video.srcObject=null;
+ video.hidden=true;
+}
+
+async function startScanner(){
+ try{
+  if(!window.isSecureContext)throw Error("Camera requires HTTPS.");
+  if(!window.jsQR)throw Error("Scanner library could not load. Refresh the page.");
+  stopScanner();
+
+  stream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:{ideal:"environment"}},
+   audio:false
+  });
+
+  video.srcObject=stream;
+  video.hidden=false;
+  await video.play();
+
+  function scan(){
+   if(!stream)return;
+
+   if(video.readyState===video.HAVE_ENOUGH_DATA){
+    canvas.width=video.videoWidth;
+    canvas.height=video.videoHeight;
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+
+    const frame=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const code=jsQR(frame.data,frame.width,frame.height,{
+     inversionAttempts:"attemptBoth"
+    });
+
+    if(code){
+     showResult(code.data);
+     stopScanner();
+     return;
+    }
+   }
+   animation=requestAnimationFrame(scan);
+  }
+  scan();
+ }catch(e){
+  result.textContent="Camera error: "+e.message;
+ }
+}
+
+function scanImage(){
+ try{
+  if(!window.jsQR)throw Error("Scanner library could not load.");
+  const file=document.getElementById("file").files[0];
+  if(!file)throw Error("Please select a QR code image.");
+
+  const url=URL.createObjectURL(file);
+  const img=new Image();
+
+  img.onload=()=>{
+   try{
+    const scale=Math.min(1,1800/Math.max(img.width,img.height));
+    canvas.width=Math.max(1,Math.round(img.width*scale));
+    canvas.height=Math.max(1,Math.round(img.height*scale));
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+    const frame=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const code=jsQR(frame.data,frame.width,frame.height,{
+     inversionAttempts:"attemptBoth"
+    });
+
+    URL.revokeObjectURL(url);
+
+    if(code)showResult(code.data);
+    else result.textContent="No QR code found. Try a clearer image.";
+   }catch(e){
+    URL.revokeObjectURL(url);
+    result.textContent=e.message;
+   }
+  };
+
+  img.onerror=()=>{
+   URL.revokeObjectURL(url);
+   result.textContent="Could not read this image.";
+  };
+  img.src=url;
+ }catch(e){
+  result.textContent=e.message;
+ }
+}
+
+function showResult(data){
+ result.innerHTML="";
+ const heading=document.createElement("strong");
+ heading.textContent="QR content:";
+ const content=document.createElement("p");
+ content.textContent=data;
+ result.append(heading,content);
+
+ const copy=document.createElement("button");
+ copy.textContent="Copy Result";
+ copy.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(data);
+   copy.textContent="Copied!";
+  }catch(e){
+   copy.textContent="Copy unavailable";
+  }
+ };
+ result.appendChild(copy);
+
+ try{
+  const url=new URL(data);
+  if(["http:","https:"].includes(url.protocol)){
+   const link=document.createElement("a");
+   link.href=url.href;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="Open Website ↗";
+   result.appendChild(link);
+  }
+ }catch(e){}
+}
+
+window.addEventListener("pagehide",stopScanner);
+</script>
+</body>
+</html>
