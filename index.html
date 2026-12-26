@@ -48,6 +48,8 @@ footer{border-top:1px solid #ffffff12;padding:25px 0;color:#68768d;font-size:12p
 <span class="status">● Free access</span>
 <button id="installAppBtn" class="btn secondary" hidden
 style="padding:8px 12px">Install App</button>
+<button id="shareNowBtn" class="btn secondary"
+style="padding:8px 12px">Share Now</button>
 </div></div></header>
 <section class="hero wrap"><div class="eyebrow"><i></i> 100 tools · zero subscriptions</div><h1>Get things done.<br><em>Stay in the flow.</em></h1><p>A powerful collection of everyday tools, packed into one dark workspace. Fast, simple and free to use.</p><div class="searchbox"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" placeholder="Search a tool... e.g. image compressor"><small>⌘ K</small></div><div class="stats"><span><b>100</b> useful tools</span><span>•</span><span><b>5</b> categories</span><span>•</span><span><b>100%</b> browser-based</span></div></section>
 <main class="wrap"><div class="sectionhead"><div><h2>Explore tools</h2><p>Pick a tool and get straight to work.</p></div><span class="pill" id="count">100 TOOLS AVAILABLE</span></div>
@@ -449,5 +451,29 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
     deferredPrompt = null;
   });
 })();
+</script>
+  <script>
+document.getElementById("shareNowBtn").addEventListener("click", async () => {
+  const shareData = {
+    title: "100Tools - 100+ Free Online Tools",
+    text: "Explore 100+ free online tools in one place. Try 100Tools!",
+    url: "https://100tools.online/"
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(shareData.url);
+      alert("Website link copied! Share it with your friends.");
+    } else {
+      prompt("Copy this website link:", shareData.url);
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      alert("Unable to share. Please try again.");
+    }
+  }
+});
 </script>
 </body></html>
