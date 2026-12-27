@@ -46,7 +46,7 @@ footer{border-top:1px solid #ffffff12;padding:25px 0;color:#68768d;font-size:12p
 <header><div class="wrap nav"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 12 12 4l8 8-8 8-8-8Z"/><path d="m9 12 3-3 3 3-3 3-3-3Z"/></svg></div>100<span>Tools</span></div><div class="navright">
 <span>One space. Endless utility.</span>
 <span class="status">● Free access</span>
-<button id="installAppBtn" class="btn secondary" hidden
+<button id="installAppBtn" class="btn secondary" 
 style="padding:8px 12px">Install App</button>
 <button id="shareNowBtn" class="btn secondary"
 style="padding:8px 12px">Share Now</button>
@@ -400,35 +400,15 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
   
 <script>
 (() => {
-  let installPrompt = null;
-
-  window.addEventListener("beforeinstallprompt", (event) => {
-    event.preventDefault();
-    installPrompt = event;
-
-    const button = document.getElementById("installAppBtn");
-    if (button) button.hidden = false;
-  });
-
-  window.addEventListener("appinstalled", () => {
-    const button = document.getElementById("installAppBtn");
-    if (button) button.hidden = true;
-    installPrompt = null;
-  });
-
-  window.install100Tools = async () => {
-    if (!installPrompt) return;
-
-    installPrompt.prompt();
-    await installPrompt.userChoice;
-    installPrompt = null;
-  };
-})();
-</script>
+ 
 <script>
 (() => {
   let deferredPrompt = null;
   const installBtn = document.getElementById("installAppBtn");
+
+  if (!installBtn) return;
+
+  installBtn.hidden = false;
 
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
@@ -437,13 +417,23 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
   });
 
   installBtn.addEventListener("click", async () => {
-    if (!deferredPrompt) return;
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
 
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
+      if (choice.outcome === "accepted") {
+        installBtn.hidden = true;
+      }
 
-    deferredPrompt = null;
-    installBtn.hidden = true;
+      deferredPrompt = null;
+    } else {
+      alert(
+        "To install 100Tools:\n\n" +
+        "1. Open Chrome menu (⋮)\n" +
+        "2. Tap Install app or Create shortcut\n" +
+        "3. Follow the instructions."
+      );
+    }
   });
 
   window.addEventListener("appinstalled", () => {
